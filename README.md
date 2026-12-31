@@ -4,7 +4,9 @@ Unofficial **LineageOS 18.1 (Android 11)** port and **TWRP 3.7.0-11** custom rec
 **Samsung Galaxy A7 2015 SM-A700L** (`a7ltelgt`, MSM8939, Korea LG U+).
 
 > **Status:** flashed and booted on a physical SM-A700L — confirmed working and stable.
-> Use at your own risk; flashing custom software voids your warranty and can wipe your data.
+> Capacitive **Home, Back and Recents** keys work, and **LTE data** has been tested working
+> (By.U in Indonesia). Use at your own risk; flashing custom software voids your warranty and
+> can wipe your data.
 
 ## Device
 
@@ -45,9 +47,10 @@ Documentation and checksums are in this repository.
 fc0ee0436d8647ae1c367b7d78006fe755ffff24046c5ff0540e35d5ce7b31d1  twrp-a7ltelgt-3.7.0-20261231.img
 8a35f4608da7f28fb92339af76180173bac84acd8f1444528b2fa27fd485e6d4  twrp-a7ltelgt-3.7.0-20261231.tar
 fe2f6fc2e6a45decca0bcb29beba320fa98d6c67260a991dadb15e6f77213c32  twrp-a7ltelgt-stock-recovery-20261231.tar
-1af172a888fd45bef5b4688108670ac4d43b57712e5c463d18f1196f806acfc1  lineage-a7ltelgt-18.1-20261231.zip
-48a2f0c8343da6dccd46cf634eb81af3263e180f23c74f03494e33b386dd5db6  boot-a7ltelgt-20261231.img
+30321bd3278f1c266c04c80dd3e572fe509a1e15ff6b87bcf6ff85b1f0a03ed6  lineage-a7ltelgt-18.1-20261231.zip
+874bac301e2e57e5cd6e664a89acb4da486a967ccfce62464af9ddd9554f2069  boot-a7ltelgt-20261231.img
 7cd74f26d872a201b623db191810052f79310f19066f752961e116ba527ef42b  dt-a7ltelgt-20261231.img
+61970c00265334c4b0ea70389b3f6beb827590c0ae1569473ee24cd1fda6ff42  gapps-a11-arm-32-20261231.zip
 ```
 
 Verify with `sha256sum -c sha256sums-a7ltelgt-20261231.txt` (Linux) or compare with
@@ -95,16 +98,26 @@ heimdall flash --RECOVERY twrp-a7ltelgt-3.7.0-20261231.img --no-reboot
 
 - **Tested:** TWRP 3.7.0-11 (v2, with `libcryptfs_hw.so` and `vendor.qti.hardware.cryptfshw@1.0.so`
   in the ramdisk) flashes via Odin AP and boots on a physical SM-A700L; LineageOS 18.1 flashes and
-  boots and is reported working and stable.
+  boots and is reported working and stable. Home, Back and Recents capacitive keys work.
+- **Touchkey fix:** the rebuilt kernel fixes the Abov `mc96ft16xx` driver: the firmware checksum
+  now matches the built-in firmware (`0x0b` / `0xB114`), a failed firmware check no longer aborts
+  probe/input-device registration, and the touchkey runs in single-detect mode instead of Samsung
+  dual-detect. Both the ROM ZIP and the standalone boot image contain this fix.
 - **TWRP v2 fix:** v1 failed to start because `libcryptfs_hw.so` was missing from the ramdisk
   (`system_ext` library). v2 copies `libcryptfs_hw.so` + its HIDL dependency into `/system/lib` in
   the ramdisk. All 188 ELF files resolve their `DT_NEEDED` dependencies.
 - **Data encryption (FDE):** decryption was not tested and may not work (Android 11 `cryptfs_hw`
   expects a HIDL service not present in stock Android 6 A700L). If `/data` cannot be mounted, format
   it in TWRP (data will be lost).
-- **LTE / RIL:** the port uses `a73g` (SM-A700H, 3G) vendor blobs; voice/SMS/3G should work, LTE may
-  require A700L stock RIL blob adjustments.
+- **Network / LTE:** LTE data was tested working with a By.U SIM in Indonesia. 3G was unreliable in
+  testing; the port uses `a73g` (SM-A700H) vendor blobs, so 3G/UMTS behaviour may differ from stock
+  A700L. Voice/SMS, VoLTE and other network modes were not exhaustively tested.
 - **Not exhaustively tested:** camera, sensors, NFC, VoLTE, ADB/MTP, long-term stability.
+- **Performance:** the hardware is from 2015 (Snapdragon 615, 2 GB RAM), so occasional lag under
+  Android 11 is expected. Reducing animations, limiting background apps and keeping free storage
+  helps responsiveness and battery life.
+- **If the phone boots to Download/Odin mode unexpectedly** after flashing the boot image,
+  re-flash `twrp-a7ltelgt-3.7.0-20261231.tar` in Odin **AP**, then reboot to system.
 - Keep a copy of the SM-A700L stock firmware available as a fallback before flashing.
 
 ## Credits & license

@@ -16,6 +16,10 @@ Changes from original a73g (SM-A700H) ROM:
    - DTB for A700L: msm8939-sec-a7-kor-r05/r06/r08.dtb (Samsung A7 KOR PROJECT Rev00/Rev01/Rev03),
      board-id 0xef08ff1, QCDT v3 with 9 entries (platform 0xef, 0xf1, 0x107 x rev 5, 6, 8) — matches stock A700L.
    - Lineage 18.1 ramdisk retained; header/address/page size/cmdline identical; SEANDROIDENFORCE trailer.
+   - Touchkey driver fix (Abov mc96ft16xx, Back/Recents capacitive keys):
+     firmware checksum corrected to match built-in firmware (version 0x0b, checksum 0xB114);
+     a failed firmware check no longer aborts probe/input-device registration; touchkey uses
+     single-detect mode instead of Samsung dual-detect.
 2. META-INF/com/google/android/updater-script:
    - assert accepts a73g, a73gxx, SM-A700H, a7ltelgt, SM-A700L.
    - Target fingerprint lines updated to stock A700L fingerprint.
@@ -33,10 +37,13 @@ Flash Instructions (tested on a physical SM-A700L — boots and runs stably):
 4. Flash lineage-a7ltelgt-18.1-20261231.zip.
 5. (Optional) Flash gapps-a11-arm-32-20261231.zip after ROM (before first reboot).
 6. Reboot. First boot may take 5-15 minutes.
+7. To update the kernel only (keep data): TWRP -> Install -> Install Image -> boot-a7ltelgt-20261231.img -> Boot partition.
 
 Known Limitations / Not Exhaustively Tested:
 - Confirmed working: ROM flashes in TWRP and boots on a physical SM-A700L; reported working and stable.
-- Radio/LTE: ROM uses a73g (SM-A700H 3G) vendor blobs/RIL. A700L stock uses a different libsec-ril with LTE support. Voice/SMS/3G may work; LTE may need A700L stock RIL blob adjustments.
+  Capacitive Home, Back and Recents keys work. LTE data confirmed working with a By.U SIM in Indonesia.
+- Radio/LTE: ROM uses a73g (SM-A700H) vendor blobs/RIL. LTE data works; 3G/UMTS was unreliable in
+  testing in Indonesia. Voice/SMS, VoLTE and other network modes were not exhaustively tested.
 - Sensors/camera/display use the a7-kor DTB from kernel source; matched to stock A700L, but display/cpufreq tuning follows the Lineage source DTB.
 - Data encryption (FDE) decryption in TWRP was not tested.
 - If any issue occurs, provide logs (TWRP log + `adb logcat`/`dmesg` if possible) for the next iteration.
