@@ -47,8 +47,8 @@ Documentation and checksums are in this repository.
 fc0ee0436d8647ae1c367b7d78006fe755ffff24046c5ff0540e35d5ce7b31d1  twrp-a7ltelgt-3.7.0-20261231.img
 8a35f4608da7f28fb92339af76180173bac84acd8f1444528b2fa27fd485e6d4  twrp-a7ltelgt-3.7.0-20261231.tar
 fe2f6fc2e6a45decca0bcb29beba320fa98d6c67260a991dadb15e6f77213c32  twrp-a7ltelgt-stock-recovery-20261231.tar
-30321bd3278f1c266c04c80dd3e572fe509a1e15ff6b87bcf6ff85b1f0a03ed6  lineage-a7ltelgt-18.1-20261231.zip
-874bac301e2e57e5cd6e664a89acb4da486a967ccfce62464af9ddd9554f2069  boot-a7ltelgt-20261231.img
+c726f5d7d0bd1656b69a050bb29d6c822888ba9529bba91e0d590357f7843b38  lineage-a7ltelgt-18.1-20261231.zip
+8a3d4df1bdfbc5052811b23583c4295dae7290f3f816a9c5d10fbaca07776610  boot-a7ltelgt-20261231.img
 7cd74f26d872a201b623db191810052f79310f19066f752961e116ba527ef42b  dt-a7ltelgt-20261231.img
 61970c00265334c4b0ea70389b3f6beb827590c0ae1569473ee24cd1fda6ff42  gapps-a11-arm-32-20261231.zip
 ```
@@ -99,10 +99,14 @@ heimdall flash --RECOVERY twrp-a7ltelgt-3.7.0-20261231.img --no-reboot
 - **Tested:** TWRP 3.7.0-11 (v2, with `libcryptfs_hw.so` and `vendor.qti.hardware.cryptfshw@1.0.so`
   in the ramdisk) flashes via Odin AP and boots on a physical SM-A700L; LineageOS 18.1 flashes and
   boots and is reported working and stable. Home, Back and Recents capacitive keys work.
-- **Touchkey fix:** the rebuilt kernel fixes the Abov `mc96ft16xx` driver: the firmware checksum
-  now matches the built-in firmware (`0x0b` / `0xB114`), a failed firmware check no longer aborts
-  probe/input-device registration, and the touchkey runs in single-detect mode instead of Samsung
-  dual-detect. Both the ROM ZIP and the standalone boot image contain this fix.
+- **Touchkey fix:** the rebuilt kernel fixes the Abov `mc96ft16xx` driver so the Back and Recents
+  capacitive keys stay reliable: the firmware checksum matches the built-in firmware
+  (`0x0b` / `0xB114`), a failed firmware check no longer aborts probe/input-device registration,
+  the controller always runs in its power-on single-detect mode (Samsung dual-detect and runtime
+  mode-change commands are disabled), I2C retry/reset handling is fixed (clean 20 ms reset pulse
+  and boot delay), and key status is polled every 40 ms alongside the interrupt with per-key state
+  tracking so missed interrupts or releases cannot leave the keys unresponsive or stuck. Both the
+  ROM ZIP and the standalone boot image contain this fix.
 - **TWRP v2 fix:** v1 failed to start because `libcryptfs_hw.so` was missing from the ramdisk
   (`system_ext` library). v2 copies `libcryptfs_hw.so` + its HIDL dependency into `/system/lib` in
   the ramdisk. All 188 ELF files resolve their `DT_NEEDED` dependencies.

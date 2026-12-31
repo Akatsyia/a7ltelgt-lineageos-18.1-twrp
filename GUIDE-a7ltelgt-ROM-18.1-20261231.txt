@@ -18,8 +18,11 @@ Changes from original a73g (SM-A700H) ROM:
    - Lineage 18.1 ramdisk retained; header/address/page size/cmdline identical; SEANDROIDENFORCE trailer.
    - Touchkey driver fix (Abov mc96ft16xx, Back/Recents capacitive keys):
      firmware checksum corrected to match built-in firmware (version 0x0b, checksum 0xB114);
-     a failed firmware check no longer aborts probe/input-device registration; touchkey uses
-     single-detect mode instead of Samsung dual-detect.
+     a failed firmware check no longer aborts probe/input-device registration; the controller
+     stays in power-on single-detect mode (Samsung dual-detect and runtime mode-change commands
+     disabled); I2C retry/reset handling fixed (20 ms reset pulse and boot delay); key status is
+     polled every 40 ms alongside the interrupt with per-key state tracking so missed interrupts
+     or releases cannot leave the keys unresponsive or stuck.
 2. META-INF/com/google/android/updater-script:
    - assert accepts a73g, a73gxx, SM-A700H, a7ltelgt, SM-A700L.
    - Target fingerprint lines updated to stock A700L fingerprint.
