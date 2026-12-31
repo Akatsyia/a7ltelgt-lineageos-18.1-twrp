@@ -1,0 +1,42 @@
+LineageOS 18.1 (Android 11) Port for Samsung Galaxy A7 SM-A700L (a7ltelgt, Korean LG U+)
+=========================================================================================
+
+Files in this folder:
+- lineage-a7ltelgt-18.1-20261231.zip  -> ROM flashable via TWRP (ready to flash)
+- boot-a7ltelgt-20261231.img        -> Boot image from port (kernel + DTB for A700L)
+- dt-a7ltelgt-20261231.img          -> QCDT v3 (3 DTB entries: a7-kor r05/r06/r08)
+- sha256sums-a7ltelgt-20261231.txt  -> SHA256 checksums for all files
+
+Changes from original a73g (SM-A700H) ROM:
+1. Boot image replaced:
+   - Kernel rebuilt from Lineage a73g kernel source with A700L variant:
+     defconfig: arch/arm/configs/msm8939_sec_a7_kor_defconfig
+     (CONFIG_MACH_A7_KOR_OPEN=y, CONFIG_CHECK_SIMSLOT_COUNT disabled for A700L single-SIM,
+      CONFIG_NFC_PN547 kept off as stock A700L lacks NFC)
+   - DTB for A700L: msm8939-sec-a7-kor-r05/r06/r08.dtb (Samsung A7 KOR PROJECT Rev00/Rev01/Rev03),
+     board-id 0xef08ff1, QCDT v3 with 9 entries (platform 0xef, 0xf1, 0x107 x rev 5, 6, 8) — matches stock A700L.
+   - Lineage 18.1 ramdisk retained; header/address/page size/cmdline identical; SEANDROIDENFORCE trailer.
+2. META-INF/com/google/android/updater-script:
+   - assert accepts a73g, a73gxx, SM-A700H, a7ltelgt, SM-A700L.
+   - Target fingerprint lines updated to stock A700L fingerprint.
+3. META-INF/com/android/metadata: pre-device/post-build adjusted (ota-property-files offset recalculated).
+4. system.new.dat.br + system.transfer.list replaced:
+   - Original Lineage system image was 2,510 MiB, but A700L system partition (from A7LTE_KOR_OPEN.pit) is only 2,300 MiB (588,800 4K blocks). Direct flash would fail or overwrite subsequent partitions.
+   - ext4 filesystem shrunk via resize2fs to 585,000 blocks (2,285 MiB, ~1.09 GiB free), then transfer list + new.dat regenerated (img2sdat v4) and brotli-compressed.
+   - New transfer list max block 585,000 (<= 588,800), verified clean e2fsck and roundtrip matches.
+5. System contents (apps, GApps slots, etc.) unchanged except filesystem size.
+
+Flash Instructions (tested on a physical SM-A700L — boots and runs stably):
+1. Backup important data, EFS, and modem. Ensure A700L TWRP is already installed.
+2. In TWRP: Settings -> disable "Zip signature verification" (ZIP is modified, original SignApk signature invalid).
+3. Recommended: Factory Reset / Format Data (not just wipe cache) due to coming from Android 6 stock and for clean GApps. DO NOT wipe EFS/modem.
+4. Flash lineage-a7ltelgt-18.1-20261231.zip.
+5. (Optional) Flash gapps-a11-arm-32-20261231.zip after ROM (before first reboot).
+6. Reboot. First boot may take 5-15 minutes.
+
+Known Limitations / Not Exhaustively Tested:
+- Confirmed working: ROM flashes in TWRP and boots on a physical SM-A700L; reported working and stable.
+- Radio/LTE: ROM uses a73g (SM-A700H 3G) vendor blobs/RIL. A700L stock uses a different libsec-ril with LTE support. Voice/SMS/3G may work; LTE may need A700L stock RIL blob adjustments.
+- Sensors/camera/display use the a7-kor DTB from kernel source; matched to stock A700L, but display/cpufreq tuning follows the Lineage source DTB.
+- Data encryption (FDE) decryption in TWRP was not tested.
+- If any issue occurs, provide logs (TWRP log + `adb logcat`/`dmesg` if possible) for the next iteration.

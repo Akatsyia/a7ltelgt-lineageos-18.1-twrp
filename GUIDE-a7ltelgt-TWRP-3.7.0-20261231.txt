@@ -1,0 +1,64 @@
+TWRP 3.7.0-11 for Samsung Galaxy A7 SM-A700L (a7ltelgt, MSM8939)
+==================================================================
+REVISION: 30 December 2026 16:07 WIB (IMPORTANT):
+The TWRP files in this folder have been FIXED (v2). The older version (stuck at Samsung logo when entering recovery) was missing libcryptfs_hw.so, causing the recovery binary to fail. DO NOT use old files; use the files in this folder and match the SHA256 below.
+
+TWRP Files in this folder:
+- twrp-a7ltelgt-3.7.0-20261231.img   (15,013,904 bytes) -> Raw recovery.img (Heimdall / fastboot / Odin via tar)
+- twrp-a7ltelgt-3.7.0-20261231.tar   (15,022,080 bytes) -> Odin AP package (contains recovery.img)
+- twrp-a7ltelgt-stock-recovery-20261231.tar   (13,107,200 bytes) -> A700L STOCK recovery (restore if TWRP fails)
+- SHA256:
+  fc0ee0436d8647ae1c367b7d78006fe755ffff24046c5ff0540e35d5ce7b31d1  twrp-a7ltelgt-3.7.0-20261231.img
+  8a35f4608da7f28fb92339af76180173bac84acd8f1444528b2fa27fd485e6d4  twrp-a7ltelgt-3.7.0-20261231.tar
+  fe2f6fc2e6a45decca0bcb29beba320fa98d6c67260a991dadb15e6f77213c32  twrp-a7ltelgt-stock-recovery-20261231.tar
+
+TWRP Contents:
+- TeamWin TWRP 3.7.0-11, built from twrp-11 source (AOSP Android 11)
+- Kernel rebuilt from ROM port for A700L (zImage, 5,643,160 bytes)
+- QCDT v3 for A700L (dt.img 628,736 bytes, 3 DTB a7-kor revisions 5/6/8; platforms 0xef/0xf1/0x107)
+- Ramdisk XZ (8,738,584 bytes), boot header v0 page 2048, SEANDROIDENFORCE trailer
+- Total size 15,013,904 bytes, fits 15 MiB recovery partition (15,728,640 bytes), margin 714,736 bytes
+- v2 fix: libcryptfs_hw.so + vendor.qti.hardware.cryptfshw@1.0.so included in /system/lib ramdisk; audit of 188 ELF files: all DT_NEEDED/libraries satisfied
+- Fstab: system, system_image, data (flags=encryptable=footer;length=-16384), cache, efs, persist, boot, recovery, misc/fota, firmware, firmware-modem, external_sd (microSD)
+- Backlight: /sys/class/leds/lcd-backlight/brightness; theme portrait_hdpi
+- Crypto/FDE: TW_INCLUDE_CRYPTO enabled + legacy QSEE/keystore blobs (qseecomd, libQSEEComAPI, keystore.msm8916)
+- STATUS: TWRP v2 has been flashed via Odin (AP) and verified booting on a physical SM-A700L; confirmed working and stable. Data decryption (FDE) was not tested.
+
+IF PHONE STUCK AT LOGO / WANT TO EXIT:
+- Hold Power button 10-15 seconds (or Power + Vol Down) until screen turns off/vibrates.
+- To enter Download Mode again: Power off -> hold Vol Down + Home + Power -> press Vol Up.
+- If TWRP v2 still won't enter: flash twrp-a7ltelgt-stock-recovery-20261231.tar via Odin slot AP to restore stock recovery (data/system not erased). Or flash full stock firmware.
+
+FLASHING TWRP v2:
+A. Via Odin (Windows) - recommended:
+   1. Boot phone into Download Mode: Vol Down + Home + Power, then press Vol Up to continue.
+   2. Odin: put twrp-a7ltelgt-3.7.0-20261231.tar in slot AP (do not put in other slots).
+      Uncheck "Auto Reboot" if you want to enter recovery directly. Check only Auto Reboot / F.Reset Time.
+   3. Flash. After completion, enter TWRP immediately: Vol Up + Home + Power.
+      Do not boot normally first, otherwise stock recovery will overwrite TWRP.
+   4. In TWRP: Backup EFS (and modem if available) before flashing anything.
+B. Via Heimdall (Linux):
+   heimdall flash --RECOVERY twrp-a7ltelgt-3.7.0-20261231.img --no-reboot
+C. Fastboot: not recommended for Samsung A700L; use Odin/Heimdall.
+
+AFTER ENTERING TWRP (to flash ROM port):
+1. Settings -> disable "Zip signature verification" (ROM ZIP is modified, original signature invalid).
+2. Backup EFS/modem to microSD/OTG.
+3. Recommended: Format Data (not just wipe cache) due to coming from Android 6 stock and for clean GApps. DO NOT wipe EFS/modem.
+4. Flash lineage-a7ltelgt-18.1-20261231.zip.
+5. (Optional) Flash ARM 32-bit GApps: gapps-a11-arm-32-20261231.zip before first reboot.
+6. Reboot; first boot 5-15 minutes.
+
+WHICH FILE TO USE?
+- For Odin: twrp-a7ltelgt-3.7.0-20261231.tar (AP slot).
+- For Heimdall: twrp-a7ltelgt-3.7.0-20261231.img (RECOVERY partition).
+- To flash ROM in TWRP: lineage-a7ltelgt-18.1-20261231.zip (ZIP, not IMG).
+- twrp-a7ltelgt-stock-recovery-20261231.tar: ONLY to restore stock recovery if needed (Odin AP).
+- boot-a7ltelgt-20261231.img: raw boot image only for fastboot/Heimdall testing; DO NOT put in AP Odin.
+
+NOTES / RISKS:
+- TWRP v2 has been flashed via Odin (AP) and verified booting to the TWRP UI on a physical SM-A700L; confirmed working and stable. If TWRP ever fails to appear, restore twrp-a7ltelgt-stock-recovery-20261231.tar / stock firmware and report the last screen behavior.
+- Data decryption (FDE) uses old a73g blobs + A700L kernel; libcryptfs_hw.so in Android 11 uses HIDL cryptfshw not present in stock Android 6 A700L, so encrypted data decryption likely will NOT work. If data cannot be mounted, format data in TWRP (data will be lost).
+- ADB/MTP uses legacy USB gadget (CONFIG_USB_G_ANDROID, sys.usb.configfs=0); not tested on PC.
+- Keep A700L stock firmware (AP/BL/CP/CSC/PIT) ready as recovery fallback.
+- See README.md for download links, checksums, and full flashing instructions.
